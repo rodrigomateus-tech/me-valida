@@ -14,6 +14,8 @@ credentials*.json
 # Python
 __pycache__/
 *.pyc
+.pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 
 # Sistema / editores
