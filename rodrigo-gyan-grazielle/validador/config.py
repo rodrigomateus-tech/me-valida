@@ -3,17 +3,12 @@ import os
 import tomllib
 from pathlib import Path
 
+from validador.cnpj import normalizar as _so_digitos
 from validador.modelos import TipoCompra
-
-_DIGITOS = "0123456789"
 
 
 class ErroConfiguracao(Exception):
     """A lista de tipos de compra não existe ou está com erro (CA-04.3)."""
-
-
-def _so_digitos(texto: str) -> str:
-    return "".join(c for c in texto if c in _DIGITOS)
 
 
 def carregar_tipos(caminho: Path | None = None) -> dict[str, TipoCompra]:
