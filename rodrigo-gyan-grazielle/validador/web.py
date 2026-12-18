@@ -6,6 +6,7 @@ from flask import Flask, abort, render_template, request
 
 from validador import brasilapi, config
 from validador.config import ErroConfiguracao
+from validador.modelos import Status
 from validador.validador import TipoCompraInvalido, validar
 
 # Textos da interface (plan, seção 3.4). Motivos e causas vêm do Resultado, sem reescrita.
@@ -61,7 +62,7 @@ def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.bus
         estado.setdefault("cnpj", "")
         estado.setdefault("tipo", "")
         estado.setdefault("resultado", None)
-        return render_template("index.html", t=TEXTOS, linha_do_ramo=linha_do_ramo,
+        return render_template("index.html", t=TEXTOS, Status=Status, linha_do_ramo=linha_do_ramo,
                                resumo_inapto=resumo_inapto, **estado)
 
     def ler_tipos():
