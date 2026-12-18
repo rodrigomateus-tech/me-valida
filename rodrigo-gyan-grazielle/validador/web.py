@@ -2,11 +2,14 @@
 
 Rodar: flask --app validador.web run  (escuta só em 127.0.0.1)
 """
+from collections.abc import Callable
+from datetime import date
+
 from flask import Flask, abort, render_template, request
 
 from validador import brasilapi, config
 from validador.config import ErroConfiguracao
-from validador.modelos import Status
+from validador.modelos import Empresa, Resultado, Status, TipoCompra
 from validador.validador import TipoCompraInvalido, validar
 
 # Textos da interface (plan, seção 3.4). Motivos e causas vêm do Resultado, sem reescrita.
@@ -47,14 +50,25 @@ def resumo_inapto(quantidade: int) -> str:
     return f"{quantidade} motivos — informe todos ao fornecedor."
 
 
-def linha_do_ramo(resultado) -> str:
+def linha_do_ramo(resultado: Resultado) -> str:
     """Só o CNAE que atendeu ao ramo (invariante 8)."""
     origem = "CNAE principal" if resultado.ramo_principal else "CNAE secundário"
     return f"{origem} {formatar_cnae(resultado.cnae_ramo)}"
 
 
-def criar_app(carregar_tipos=config.carregar_tipos, buscar_empresa=brasilapi.buscar_empresa, hoje=None):
-    """Cria o app. Os testes injetam um carregador de tipos fixo, um dublê da busca e a data."""
+def criar_app(
+    carregar_tipos: Callable[[], dict[str, TipoCompra]] | None = None,
+    buscar_empresa: Callable[[str], Empresa] | None = None,
+    hoje: date | None = None,
+) -> Flask:
+    """Cria o app. Os testes injetam um carregador de tipos fixo, um dublê da busca e a data.
+
+    Os padrões são resolvidos aqui, e não na assinatura, para que um patch nos módulos valha.
+    """
+    if carregar_tipos is None:
+        carregar_tipos = config.carregar_tipos
+    if buscar_empresa is None:
+        buscar_empresa = brasilapi.buscar_empresa
     app = Flask(__name__)
 
     def mostrar(**estado):
