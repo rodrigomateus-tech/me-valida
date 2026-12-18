@@ -122,3 +122,14 @@ def test_sem_caminho_nem_variavel_usa_tipos_compra_toml_do_diretorio_atual(tmp_p
     monkeypatch.chdir(tmp_path)
 
     assert carregar_tipos()["limpeza"].nome == "Limpeza"
+
+
+def test_sem_caminho_nem_arquivo_no_diretorio_atual_usa_o_tipos_compra_toml_do_projeto(tmp_path, monkeypatch):
+    # A aplicação aberta de outra pasta continua encontrando os tipos (design, Uso e configuração).
+    monkeypatch.delenv("TIPOS_COMPRA_CONFIG", raising=False)
+    monkeypatch.chdir(tmp_path)
+
+    tipos = carregar_tipos()
+
+    assert tipos["informatica"].nome == "Informática"
+    assert tipos["informatica"].cnaes == frozenset({"4751201", "4651601"})
