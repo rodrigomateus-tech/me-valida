@@ -14,8 +14,10 @@ Precisa de Python 3.11 ou mais novo. Todos os comandos rodam dentro desta pasta 
    python -m venv .venv
    .venv\Scripts\activate        # Windows
    source .venv/bin/activate     # Linux ou macOS
-   pip install -r requirements.txt
+   pip install -r requirements-dev.txt
    ```
+
+   O `requirements-dev.txt` instala a aplicação, os testes e o lint. Para só usar a aplicação, basta o `requirements.txt`.
 
 2. Abra a aplicação:
 
