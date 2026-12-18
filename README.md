@@ -6,6 +6,39 @@ Valida um fornecedor para homologação a partir do CNPJ e do tipo de compra, co
 
 Feito por Rodrigo, Gyan e Grazielle (veja [Autoria](#autoria)).
 
+## Experimente
+
+A forma mais rápida de testar é a **demonstração**: ela usa empresas fictícias no lugar da Receita Federal, então funciona sem internet e sem limite de consultas. A página mostra uma faixa amarela avisando que os dados não são reais.
+
+[![Abrir no GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/rodrigomateus-tech/me-valida?quickstart=1)
+
+- **No navegador, sem instalar nada:** clique no botão acima (precisa de uma conta do GitHub). O Codespaces prepara o ambiente e abre a demonstração sozinho; se a aba não abrir, vá em **Ports** e abra a porta 5000.
+- **Na sua máquina** (Python 3.11 ou mais novo), na raiz do repositório:
+
+  ```bash
+  sh scripts/demo.sh                                       # Linux ou macOS
+  powershell -ExecutionPolicy Bypass -File scripts\demo.ps1  # Windows
+  ```
+
+  O script cria o ambiente virtual, instala as dependências e abre `http://127.0.0.1:5000`.
+
+Na tela, use estes CNPJs:
+
+| CNPJ | Tipo de compra | Resultado |
+| :--- | :--- | :--- |
+| `11.222.333/0001-81` | Informática | APTO pelo CNAE principal |
+| `12.345.678/0001-95` | Material de escritório | APTO pelo CNAE secundário |
+| `45.987.321/0001-60` | Informática | INAPTO com 3 motivos |
+| `99.888.777/0001-00` | qualquer | INAPTO: CNPJ não encontrado |
+| `22.111.000/0001-00` | qualquer | NÃO VERIFICADO: tempo limite |
+| `11.111.111/1111-11` | qualquer | INAPTO: CNPJ inválido |
+
+| APTO | INAPTO |
+| :---: | :---: |
+| ![Cartão APTO na demonstração](docs/imagens/demo-apto.png) | ![Cartão INAPTO com 3 motivos na demonstração](docs/imagens/demo-inapto.png) |
+
+Para consultar empresas reais na Receita Federal, siga o tutorial abaixo.
+
 ## Comece aqui (tutorial)
 
 Precisa de Python 3.11 ou mais novo. Todos os comandos rodam na raiz do repositório.
