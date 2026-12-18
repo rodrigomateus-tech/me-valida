@@ -29,8 +29,8 @@ processo é repetitivo, sujeito a erro e nem sempre deixa registrado o
 motivo de uma reprovação.
 
 A ferramenta automatiza essas quatro checagens a partir de um CNPJ e de um
-tipo de compra, usando dados públicos da Receita Federal obtidos por uma
-API gratuita. Isso reduz o risco de comprar de fornecedores irregulares e
+tipo de compra, usando dados públicos da Receita Federal obtidos por um
+serviço gratuito (BrasilAPI). Isso reduz o risco de comprar de fornecedores irregulares e
 libera a equipe para os casos que exigem análise humana.
 
 ## Premissas
@@ -237,7 +237,7 @@ e layout do resultado.
 ## Fora do escopo
 
 - Validação em lote (lista ou arquivo com vários CNPJs): a ferramenta valida um fornecedor por consulta.
-- Informar ou editar CNAEs do fornecedor: eles vêm sempre da Receita Federal, pela API.
+- Informar ou editar CNAEs do fornecedor: eles vêm sempre da consulta à Receita Federal.
 - Aplicativo de celular nativo ou API pública para outros sistemas (a versão para celular é a mesma página, responsiva).
 - Login, cadastro de usuários ou controle de acesso.
 - Publicação na internet ou em servidor compartilhado.
