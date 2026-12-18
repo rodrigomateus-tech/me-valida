@@ -45,3 +45,22 @@ class Resultado:
     cnae_ramo: str | None = None  # só no APTO
     ramo_principal: bool | None = None  # só no APTO
     causa: str | None = None  # só no NÃO VERIFICADO
+
+    def __post_init__(self):
+        # Invariantes da SPEC-002: cada status tem os seus campos, e só os seus.
+        tem_ramo = self.cnae_ramo is not None or self.ramo_principal is not None
+        if self.status is Status.APTO:
+            if self.motivos or self.causa is not None:
+                raise ValueError("APTO não tem motivos nem causa")
+            if self.cnae_ramo is None or self.ramo_principal is None:
+                raise ValueError("APTO precisa do CNAE que atendeu ao ramo")
+        elif self.status is Status.INAPTO:
+            if not 1 <= len(self.motivos) <= 3:
+                raise ValueError("INAPTO tem de 1 a 3 motivos")
+            if self.causa is not None or tem_ramo:
+                raise ValueError("INAPTO não tem causa nem CNAE do ramo")
+        else:
+            if self.causa is None:
+                raise ValueError("NÃO VERIFICADO precisa da causa")
+            if self.motivos or self.razao_social is not None or tem_ramo:
+                raise ValueError("NÃO VERIFICADO não tem motivos, razão social nem CNAE do ramo")
