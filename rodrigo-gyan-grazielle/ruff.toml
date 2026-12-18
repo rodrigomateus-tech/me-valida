@@ -1,0 +1,11 @@
+# Configuração do ruff (design, Decisões): `ruff check` na pasta do trio.
+line-length = 120
+target-version = "py311"
+
+[lint]
+# E/W: estilo · F: erros comuns (import sobrando, nome indefinido) · I: ordem dos imports
+# UP: sintaxe do Python 3.11 · B: armadilhas comuns
+select = ["E", "W", "F", "I", "UP", "B"]
+
+[lint.isort]
+known-first-party = ["validador", "apoio_web"]
