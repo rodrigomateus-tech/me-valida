@@ -11,7 +11,7 @@ def normalizar(texto: str) -> str:
 
 
 def _digito_verificador(digitos: str, pesos: tuple[int, ...]) -> str:
-    resto = sum(int(d) * p for d, p in zip(digitos, pesos)) % 11
+    resto = sum(int(d) * p for d, p in zip(digitos, pesos, strict=True)) % 11
     return "0" if resto < 2 else str(11 - resto)
 
 
