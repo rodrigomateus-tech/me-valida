@@ -7,7 +7,7 @@ Cada item responde três perguntas:
 - **O que fizemos;**
 - **Por quê**, citando o teste ou o commit quando houver.
 
-Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002 (validação do fornecedor) · **[F3]** SPEC-003 (tela de validação) · **[Trio]** decisões de documentos e do grupo · **[Protótipo]** protótipo.
+Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002 (validação do fornecedor) · **[F3]** SPEC-003 (tela de validação) · **[Trio]** decisões de documentos e do grupo · **[Protótipo]** protótipo · **[Análise]** melhorias da análise do projeto de 18/12
 
 ## Rejeitado
 
@@ -42,6 +42,17 @@ Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002
 - **[F3] T17 · textos soltos nos templates:** o título da aba, o texto do cabeçalho, os rótulos e o botão Validar estavam escritos direto no HTML. Levamos para as constantes de `web.py`, como o princípio IV pede (commit `c558c50`).
 - **[F1] "API" nas mensagens que o usuário vê:** três causas da consulta, escritas com o agente, falavam em "API" (limite de consultas, resposta ilegível e dado faltando), enquanto as demais já falavam em "Receita Federal". O professor apontou no feedback de 18/12. Trocamos primeiro nos documentos (PRD, design, SPEC-001 e as citações na SPEC-002, commit `20dc79c`), depois nos testes, que ficaram vermelhos (18 falhas, commit `10a8cd4`), e por último no código (commit `438deae`). A spec 001 não fala mais em "API".
 
+- **[Análise] Botão Voltar deixava a tela travada:** o script marcava a consulta como enviada e travava os botões; ao voltar, o navegador podia restaurar a página do cache ainda em "Consultando...". Agora o evento `pageshow` com `persisted` recarrega a página. O teste confere só a presença no script, como nas T14 e T15; o comportamento no navegador ainda precisa ser conferido à mão.
+- **[Análise] Números repetidos nos textos:** "10 segundos" e "180 dias" estavam escritos à mão nos textos, longe de `TIMEOUT_SEGUNDOS` e `DIAS_MINIMOS_ABERTURA`. Os textos agora são montados a partir das constantes. Sem Red: o texto final não mudou, e os testes que conferem o texto inteiro continuam passando.
+- **[Análise] Arquivo de tipos dependia da pasta de onde a aplicação era aberta:** fora da pasta do trio, a página mostrava "arquivo não encontrado". Mantivemos o comportamento antigo (o arquivo do diretório atual vem primeiro, e o teste da T17 continua valendo) e acrescentamos o arquivo da pasta do projeto como último recurso. Plan da SPEC-002 e design atualizados antes, com teste novo (Red visto).
+- **[Análise] HTTP 400 em inglês:** a requisição sem os campos mostrava a página padrão do Flask ("Bad Request"), contra o princípio IV. Agora mostra "Requisição inválida" em português, no layout da ferramenta. Textos acrescentados ao plan da SPEC-003 (seção 3.4) antes do teste (Red visto).
+- **[Análise] Função de dígitos duplicada:** `config._so_digitos` fazia o mesmo que `cnpj.normalizar`, que agora é reaproveitada. Sem Red: refatoração coberta pelos testes do arquivo de tipos.
+- **[Análise] Status comparado como texto no template:** `r.status.name == "APTO"` aparecia 5 vezes. O template agora recebe o enum `Status` e compara `r.status == Status.APTO`. Sem Red: refatoração coberta pelos testes dos cartões.
+- **[Análise] `Resultado` aceitava combinações impossíveis**, como APTO com causa ou INAPTO sem motivo. Um `__post_init__` agora recusa essas combinações com `ValueError`, seguindo as invariantes da SPEC-002 (INAPTO com 1 a 3 motivos; NÃO VERIFICADO com causa e sem razão social). Os campos do modelo não mudaram. Teste novo com 10 combinações (Red visto).
+- **[Análise] Padrões fixados na definição:** `validar(buscar_empresa=brasilapi.buscar_empresa)` e `criar_app(...)` guardavam a função no momento do import, então um `patch` no módulo não teria efeito. O padrão agora é `None`, resolvido na chamada. Sem Red: os testes injetam o dublê. Aproveitamos para pôr os tipos que faltavam (`Callable[[str], Empresa]`, `Resultado`, `object` nos auxiliares da consulta).
+- **[Análise] "API" no PRD:** sobravam "obtidos por uma API gratuita" (Problema) e "pela API" (Fora do escopo). Trocamos por "um serviço gratuito (BrasilAPI)" e "da consulta à Receita Federal". As menções à BrasilAPI pelo nome continuam.
+- **[Análise] Formatação deste relatório:** os itens T07 a T16 tinham quebras de linha manuais, e os demais eram uma linha só. Juntamos as linhas; o texto não mudou.
+
 ## Aceito com ressalva
 
 - **[Protótipo] Versão para celular**, desenhada mesmo com o prompt pedindo que não: entrou no escopo só como layout responsivo, com acesso local. App nativo continua fora.
@@ -52,20 +63,9 @@ Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002
 - **[F2] T03 · guarda de tamanho:** o agente apontou que 13 ou 15 dígitos já davam False sem a guarda, por efeito da comparação dos verificadores. Pusemos a guarda explícita de 14 dígitos mesmo sem um Red só dela, para a regra do CA-03.4 ficar visível no código e não depender de como a comparação foi escrita; os casos de 13 e 15 dígitos já cobrem o comportamento.
 - **[F2] T04 · caminho padrão do arquivo de tipos:** o agente implementou o padrão (TIPOS_COMPRA_CONFIG ou tipos_compra.toml) previsto no plan.md, mas nenhuma tarefa o testa. Mantido, porque a tela (SPEC-003) depende dele; o teste entra na T17.
 - **[F2] T06 · detalhe do erro em inglês:** o detalhe do TOML mal formatado vem do tomllib ("at line 3"). Mantido, porque o PRD fixa só o título do aviso e o detalhe serve a quem mantém o arquivo; a tela não deve testar esse texto letra por letra.
-- **[F2] T07 · formato das regras:** o plan não define a assinatura das
-  regras, e o agente escolheu `avaliar_situacao(empresa) -> str | None`
-  (o texto do motivo ou None). Aceitamos para a situação e para o tempo de
-  abertura. Para o ramo (T09) esse formato não basta: o APTO precisa saber
-  qual CNAE atendeu e se é o principal, então a regra de ramo devolve
-  também essa informação.
-- **[F2] T10 · data padrão sem teste:** sem o parâmetro hoje, o validar
-  usa a data atual no fuso America/Sao_Paulo, como o plan pede. Não há
-  teste disso porque a constituição proíbe usar o relógio do sistema nos
-  testes; todos os testes passam a data fixa.
-- **[F2] T16 · razão social no NÃO VERIFICADO por data:** a spec não
-  diz se aparece; seguimos o padrão das falhas de consulta (sem razão
-  social) e o teste agora confere isso. Rodrigo, dono da SPEC-002,
-  pode mudar a spec se preferir mostrar.
+- **[F2] T07 · formato das regras:** o plan não define a assinatura das regras, e o agente escolheu `avaliar_situacao(empresa) -> str | None` (o texto do motivo ou None). Aceitamos para a situação e para o tempo de abertura. Para o ramo (T09) esse formato não basta: o APTO precisa saber qual CNAE atendeu e se é o principal, então a regra de ramo devolve também essa informação.
+- **[F2] T10 · data padrão sem teste:** sem o parâmetro hoje, o validar usa a data atual no fuso America/Sao_Paulo, como o plan pede. Não há teste disso porque a constituição proíbe usar o relógio do sistema nos testes; todos os testes passam a data fixa.
+- **[F2] T16 · razão social no NÃO VERIFICADO por data:** a spec não diz se aparece; seguimos o padrão das falhas de consulta (sem razão social) e o teste agora confere isso. Rodrigo, dono da SPEC-002, pode mudar a spec se preferir mostrar.
 - **[F1] CNAE em formato inválido vira falha:** o agente acrescentou casos que a spec não lista: CNAE principal com letras e CNAEs secundários em formato inesperado viram `FalhaConsulta`, e não erro do programa. Aceitamos, porque seguem o princípio III (falha técnica nunca decide). A ressalva: o teste dos secundários em formato inesperado foi escrito junto com o código, sem um Red antes.
 - **[F1] `conftest.py` vazio na raiz:** o agente acrescentou um arquivo que o plano não previa. Aceitamos, porque sem ele `pytest -q` não encontra o pacote `validador` (só `python -m pytest` funcionava), e é esse comando que roda ao vivo na apresentação. Registrado no design (commit `b4af6be`).
 - **[F1] Commits da base e da consulta sem `test(...)` separado:** o agente escreveu os testes e o código de cada tarefa na mesma sessão, e subimos tudo em dois commits `feat` (`b4af6be` e `98dce60`). O Red de cada tarefa foi visto na hora, mas o histórico não mostra. A partir da SPEC-002, o trio passou a fazer um commit `test(...)` antes de cada `feat(...)`.
@@ -73,6 +73,14 @@ Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002
 - **[F3] T06, T10, T12 e T13 sem Red:** o código que elas cobrem já tinha entrado em tarefas anteriores (a página é gerada a cada envio; a linha "Razão social" e o formulário de nova tentativa vieram com os cartões; o escape vem do Jinja). Para T10, T12 e T13 provamos com mutantes que os testes pegam o erro: mostrar a linha "Razão social" sempre, pôr um CNPJ diferente no campo oculto, pôr o botão em todos os cartões e usar `| safe` na razão social. A T06 foi feita depois da T08, para o teste ter um cartão APTO de verdade; para ela não fizemos mutante.
 - **[F3] T14 e T15 só com teste de presença:** os testes conferem o elemento `consultando`, o script, a meta viewport e o CSS. O comportamento no navegador foi conferido à mão (ver Evidência, SPEC-003).
 - **[F3] Ícones dos cartões (✓, ✕, ?):** são texto com `aria-hidden`, para não serem lidos em voz alta. O status continua sempre escrito no título do cartão (princípio IV).
+
+- **[Análise] Modo de demonstração (`ME_VALIDA_DEMO=1`):** o tutorial do README dependia da BrasilAPI no ar e do limite de consultas, e a apresentação não tinha plano B. Criamos `validador/demo.py`, com as empresas da SPEC-002, um CNPJ inexistente e um com tempo limite, um para cada estado do cartão. A ressalva: é comportamento novo. Para não confundir com uma validação real, a página mostra um aviso amarelo em todos os estados, e um CNPJ fora dos dados fictícios dá NÃO VERIFICADO, nunca APTO ou INAPTO (princípio III). Registrado no design e no plan da SPEC-003 antes dos testes (Red visto). Os dados ficam em `validador/demo.py`, e não em `tests/apoio_web.py`, porque o código da aplicação não importa dos testes.
+- **[Análise] Dependência `ruff` e `requirements-dev.txt`:** o `ruff` entrou só para desenvolvimento, com a decisão registrada no design, como ele exige. A primeira execução achou 9 problemas: imports fora de ordem, 4 linhas longas nos testes e um `zip` sem `strict`. No `cnpj.py` usamos `strict=True`, porque a base e os pesos sempre têm o mesmo tamanho. Nas linhas longas dos testes, só quebramos a linha ou passamos o texto para uma constante escrita à mão; nenhum valor esperado mudou. O `requirements.txt` agora fixa a faixa da versão principal de cada pacote.
+- **[Análise] CI no GitHub Actions:** o workflow fica em `.github/workflows/`, na raiz do repositório, fora da nossa pasta, porque o GitHub só lê workflows de lá. Ele só roda no nosso branch e só quando a nossa pasta muda. Antes do push, confirmar com o professor se pode, porque a raiz é dele (o `CODEOWNERS` aponta para ele).
+- **[Análise] Sem proteção CSRF:** mantido sem token, com o risco registrado no design (Segurança). A ferramenta só escuta em `127.0.0.1`, não tem login nem grava dados, e o efeito máximo de um envio forjado é gastar uma consulta.
+- **[Análise] CNPJ no log:** mantido, com o motivo registrado no design (Observabilidade): é dado público de empresa e liga a linha do log à reclamação da analista.
+- **[Análise] Confirmação do 404 pelo texto "não encontrado":** mantida. O risco foi registrado no plan da SPEC-001 e no design: se a BrasilAPI mudar a mensagem, o CNPJ inexistente vira NÃO VERIFICADO, o lado seguro do princípio III.
+- **[Análise] Protótipo de 1,1 MB num só HTML:** não mexemos. Reduzir agora exigiria reescrever o histórico do git. Fica a orientação de evitar novas versões grandes dele.
 
 ## Evidência
 
@@ -112,6 +120,15 @@ $ pytest -q
 ........................................................................ [ 53%]
 ...............................................................          [100%]
 135 passed in 0.72s
+
+[18/12/2026 · Bikila · melhorias da análise do projeto · commit: preencher]
+$ ruff check .
+All checks passed!
+$ pytest -q
+........................................................................ [ 46%]
+........................................................................ [ 92%]
+............                                                             [100%]
+156 passed in 1.16s
 ```
 
 **Testes da SPEC-001 não foram afrouxados:** `tests/test_brasilapi.py` foi criado no commit `98dce60` e só mudou no `10a8cd4`, que troca "API" por "Receita Federal" nos textos esperados. Nenhum teste da consulta foi apagado ou afrouxado (conferido com `git log -- tests/test_brasilapi.py` em 18/12/2026).
