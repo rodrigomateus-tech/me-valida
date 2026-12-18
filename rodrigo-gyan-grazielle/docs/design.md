@@ -103,6 +103,18 @@ de resultado diz "Validação indisponível até o arquivo ser corrigido."
 A URL consultada, o status HTTP e o tempo de resposta vão para o log do
 servidor (o terminal onde o Flask roda), nunca para a página.
 
+**Modo de demonstração:** com a variável de ambiente `ME_VALIDA_DEMO=1`, a
+aplicação usa dados fictícios (`validador/demo.py`) no lugar da BrasilAPI, para
+apresentar sem depender da internet nem do limite de consultas. A página mostra
+o aviso "Modo de demonstração: dados fictícios, sem consulta à Receita
+Federal." em todos os estados, para que ninguém confunda o resultado com uma
+validação real. Os dados fictícios são as empresas da SPEC-002 (Tech Norte,
+Papelaria Horizonte, Comercial Vale Azul), o CNPJ inexistente `99.888.777/0001-00`
+e o CNPJ com tempo limite `22.111.000/0001-00`, um para cada estado do cartão.
+Um CNPJ válido fora dessa lista dá NÃO VERIFICADO com a causa "Modo de
+demonstração: este CNPJ não está entre os dados fictícios.", nunca APTO ou
+INAPTO (princípio III). Sem a variável, o modo fica desligado.
+
 **Layout da página** (referência: protótipo em `docs/prototipo/`):
 
 - Cabeçalho com a marca ME.Valida e, no desktop, o texto "Homologação de fornecedores".
