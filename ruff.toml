@@ -1,4 +1,4 @@
-# Configuração do ruff (design, Decisões): `ruff check` na pasta do trio.
+# Configuração do ruff (design, Decisões): `ruff check` na raiz do projeto.
 line-length = 120
 target-version = "py311"
 
