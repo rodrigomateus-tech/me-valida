@@ -11,13 +11,14 @@ import requests
 from validador.brasilapi import CnpjNaoEncontrado, FalhaConsulta, buscar_empresa
 from validador.modelos import Empresa
 
-
 RESPOSTA_PAPELARIA = {
     "razao_social": "PAPELARIA HORIZONTE LTDA",
     "descricao_situacao_cadastral": "ATIVA",
     "data_inicio_atividade": "2020-07-14",
     "cnae_fiscal": 4789099,
-    "cnaes_secundarios": [{"codigo": 4647801, "descricao": "Comércio atacadista de artigos de escritório e de papelaria"}],
+    "cnaes_secundarios": [
+        {"codigo": 4647801, "descricao": "Comércio atacadista de artigos de escritório e de papelaria"},
+    ],
 }
 
 
@@ -134,7 +135,9 @@ def test_entrega_os_cnaes_secundarios_em_qualquer_quantidade(get, secundarios, e
 
 @patch("validador.brasilapi.requests.get")
 def test_cnae_com_zero_a_esquerda_fica_com_7_digitos(get):
-    get.return_value = resposta_http(200, resposta_brasilapi(cnae_fiscal=111301, cnaes_secundarios=[{"codigo": 113000}]))
+    get.return_value = resposta_http(
+        200, resposta_brasilapi(cnae_fiscal=111301, cnaes_secundarios=[{"codigo": 113000}])
+    )
 
     empresa = buscar_empresa("11222333000181")
 
@@ -143,12 +146,15 @@ def test_cnae_com_zero_a_esquerda_fica_com_7_digitos(get):
 
 
 # T05: tempo limite e sem conexão (CA-03.1, CA-03.4)
+SEM_CONEXAO = "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente."
+
+
 @pytest.mark.parametrize(
     "erro, causa",
     [
         (requests.Timeout(), "Tempo limite atingido: a Receita Federal não respondeu em 10 segundos."),
-        (requests.ConnectionError(), "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente."),
-        (requests.exceptions.SSLError(), "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente."),
+        (requests.ConnectionError(), SEM_CONEXAO),
+        (requests.exceptions.SSLError(), SEM_CONEXAO),
     ],
     ids=["tempo_limite", "sem_conexao", "certificado_invalido"],
 )
