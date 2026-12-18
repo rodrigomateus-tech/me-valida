@@ -1,0 +1,24 @@
+{
+  // Ambiente do GitHub Codespaces: abre o ME.Valida já no modo de demonstração.
+  "name": "ME.Valida",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "postCreateCommand": "pip install --user -r requirements-dev.txt",
+  "postAttachCommand": {
+    "demo": "ME_VALIDA_DEMO=1 python -m flask --app validador.web run"
+  },
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": {
+      "label": "ME.Valida (demonstração)",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["README.md"]
+    },
+    "vscode": {
+      "extensions": ["ms-python.python", "charliermarsh.ruff"]
+    }
+  }
+}
