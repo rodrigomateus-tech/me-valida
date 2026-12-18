@@ -95,18 +95,18 @@ def _montar_empresa(dados: dict) -> Empresa:
     )
 
 
-def _texto(valor) -> str:
+def _texto(valor: object) -> str:
     return valor.strip() if isinstance(valor, str) else ""
 
 
-def _data(valor) -> date | None:
+def _data(valor: object) -> date | None:
     try:
         return date.fromisoformat(valor)
     except (TypeError, ValueError):
         return None
 
 
-def _cnaes_secundarios(itens) -> tuple[str, ...]:
+def _cnaes_secundarios(itens: object) -> tuple[str, ...]:
     """Todos os secundários, na ordem recebida. O código 0 significa "nenhum" e é descartado."""
     if itens is None:
         return ()
@@ -123,7 +123,7 @@ def _cnaes_secundarios(itens) -> tuple[str, ...]:
     return tuple(secundarios)
 
 
-def _cnae(codigo) -> str | None:
+def _cnae(codigo: object) -> str | None:
     """CNAE em 7 dígitos, com zeros à esquerda (a API devolve número). None se ausente ou inválido."""
     texto = str(codigo) if isinstance(codigo, (int, str)) and not isinstance(codigo, bool) else ""
     if not texto.isdigit() or len(texto) > 7 or int(texto) == 0:
@@ -131,7 +131,7 @@ def _cnae(codigo) -> str | None:
     return texto.zfill(7)
 
 
-def _confirma_cnpj_inexistente(resposta) -> bool:
+def _confirma_cnpj_inexistente(resposta: requests.Response) -> bool:
     try:
         corpo = resposta.json()
     except ValueError:
