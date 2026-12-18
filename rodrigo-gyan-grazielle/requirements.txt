@@ -1,4 +1,4 @@
-requests
-flask
-pytest
-tzdata
+# Para rodar a aplicação. Faixa da versão principal: uma versão nova incompatível não entra sozinha.
+requests>=2.32,<3
+flask>=3.1,<4
+tzdata>=2024.1
