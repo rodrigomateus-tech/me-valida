@@ -11,7 +11,9 @@
 * **Fábrica do app com injeção de dependência:** `criar_app(carregar_tipos=..., buscar_empresa=..., hoje=None)` devolve o app Flask. O padrão é `validador.config.carregar_tipos`, `validador.brasilapi.buscar_empresa` e a data atual (o `validar` da SPEC-002 já resolve o fuso). Os testes passam um carregador de tipos fixo, um dublê da busca e `date(2026, 12, 10)`.
 * **Tipos lidos a cada requisição:** o arquivo de tipos é lido em cada `GET /` e `POST /validar`. Assim, depois de corrigir o arquivo, basta recarregar a página, como diz o design.
 * **Página gerada no servidor:** uma única página (`index.html`) para todos os estados. O resultado continua na tela até a próxima validação porque nenhum script apaga o cartão ao editar os campos (CA-03.6).
-* **Script mínimo:** um script pequeno em `index.html` só mostra `Consultando a Receita Federal...` e desativa o botão ao enviar o formulário (CA-01.3). Ele não valida campos nem apaga resultados.
+* **Script mínimo:** um script pequeno em `index.html` só mostra `Consultando a Receita Federal...` e desativa o botão ao enviar o formulário (CA-01.3). Ele não valida campos nem apaga resultados. Quando o navegador restaura a página do cache ao usar o botão Voltar (evento `pageshow` com `persisted`), o script recarrega a página, para que ela não volte presa no estado Consultando com os botões travados.
+* **Status no template:** o template compara `resultado.status` com o enum `Status` (passado ao template), e não com o nome do status escrito como texto. O nome só aparece nas marcações `data-status` e na classe do cartão.
+* **Modo de demonstração (design, Uso e configuração):** `criar_app(..., modo_demo=False)`. Com `modo_demo=True`, a busca padrão passa a ser `validador.demo.buscar_empresa` e a página mostra o aviso da seção 3.4. O app do módulo (`validador.web.app`) liga o modo quando `ME_VALIDA_DEMO=1`.
 * **Segurança:** o Jinja escapa todo texto por padrão; nenhum template usa `|safe`. O servidor roda com `flask --app validador.web run`, que escuta só em `127.0.0.1`, e o modo de depuração fica desligado fora do desenvolvimento.
 * **Conformidade com a Constituição:**
   * **I. Documentos como fonte da verdade:** nada fora da SPEC-003, do design e dos contratos das SPEC-001 e SPEC-002 entra neste plano.
@@ -26,9 +28,11 @@ O escopo técnico fica restrito a estes arquivos:
 ```text
 validador/
 ├── web.py                   # [NOVO] criar_app, rotas, textos da interface, formatar_cnae, resumo_inapto
+├── demo.py                  # [NOVO] empresas fictícias e busca do modo de demonstração
 ├── templates/
-│   ├── base.html            # [NOVO] layout, cabeçalho com a marca ME.Valida, viewport
-│   └── index.html           # [NOVO] formulário, área de resultado e script de carregamento
+│   ├── base.html            # [NOVO] layout, cabeçalho com a marca ME.Valida, viewport, aviso do modo de demonstração
+│   ├── index.html           # [NOVO] formulário, área de resultado e script de carregamento
+│   └── erro.html            # [NOVO] página da requisição malformada (HTTP 400)
 └── static/
     └── estilo.css           # [NOVO] identidade visual e layout para janela larga e estreita
 tests/
@@ -86,6 +90,9 @@ O botão `Tentar novamente` é um formulário à parte, só no cartão NÃO VERI
 | Resumo APTO | `Pode seguir com a homologação.` |
 | Resumo NÃO VERIFICADO | `O fornecedor não foi aprovado nem reprovado.` |
 | Rótulos | `Razão social`, `CNPJ`, `Tipo de compra`, `Ramo atendido por`, `Motivos`, `Causa`, `Tentar novamente` |
+| Requisição malformada (HTTP 400) | `Requisição inválida` e `O formulário chegou sem o CNPJ ou sem o tipo de compra. Volte à página inicial e envie de novo.`, com o link `Voltar à página inicial` |
+| Modo de demonstração | `Modo de demonstração: dados fictícios, sem consulta à Receita Federal.` |
+| Causa no modo de demonstração (em `validador/demo.py`) | `Modo de demonstração: este CNPJ não está entre os dados fictícios.` |
 
 ### 3.5. Marcações usadas pelos testes
 Os testes procuram textos, não estilos. Para os estados que não têm texto próprio, o HTML usa marcações estáveis:
