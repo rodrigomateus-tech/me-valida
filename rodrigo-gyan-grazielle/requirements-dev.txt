@@ -1,0 +1,4 @@
+# Para desenvolver: a aplicação, os testes e o lint.
+-r requirements.txt
+pytest>=8,<10
+ruff>=0.8,<1
