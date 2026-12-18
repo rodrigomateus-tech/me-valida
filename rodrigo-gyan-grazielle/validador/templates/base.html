@@ -11,6 +11,7 @@
     <img class="marca" src="{{ url_for('static', filename='logo.png') }}" alt="ME.Valida">
     <span class="topo-texto">{{ t.topo }}</span>
   </header>
+  {% if modo_demo %}<div class="aviso-demo" role="note">{{ t.modo_demo }}</div>{% endif %}
   {% block conteudo %}{% endblock %}
   <svg class="onda" viewBox="0 0 1200 64" preserveAspectRatio="none" aria-hidden="true">
     <path d="M0 34 C 220 0, 420 60, 640 30 S 1020 6, 1200 26 L1200 64 L0 64 Z" fill="#C4E54C"></path>

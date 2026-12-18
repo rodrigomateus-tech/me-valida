@@ -1,13 +1,15 @@
 """Tela de validação do ME.Valida (SPEC-003).
 
 Rodar: flask --app validador.web run  (escuta só em 127.0.0.1)
+Demonstração sem internet: ME_VALIDA_DEMO=1 antes do comando (dados fictícios).
 """
+import os
 from collections.abc import Callable
 from datetime import date
 
 from flask import Flask, abort, render_template, request
 
-from validador import brasilapi, config
+from validador import brasilapi, config, demo
 from validador.config import ErroConfiguracao
 from validador.modelos import Empresa, Resultado, Status, TipoCompra
 from validador.validador import TipoCompraInvalido, validar
@@ -41,6 +43,7 @@ TEXTOS = {
         "O formulário chegou sem o CNPJ ou sem o tipo de compra. Volte à página inicial e envie de novo."
     ),
     "voltar": "Voltar à página inicial",
+    "modo_demo": "Modo de demonstração: dados fictícios, sem consulta à Receita Federal.",
 }
 
 
@@ -65,20 +68,22 @@ def criar_app(
     carregar_tipos: Callable[[], dict[str, TipoCompra]] | None = None,
     buscar_empresa: Callable[[str], Empresa] | None = None,
     hoje: date | None = None,
+    modo_demo: bool = False,
 ) -> Flask:
     """Cria o app. Os testes injetam um carregador de tipos fixo, um dublê da busca e a data.
 
     Os padrões são resolvidos aqui, e não na assinatura, para que um patch nos módulos valha.
+    Com modo_demo, a busca padrão usa os dados fictícios de validador.demo e a página avisa.
     """
     if carregar_tipos is None:
         carregar_tipos = config.carregar_tipos
     if buscar_empresa is None:
-        buscar_empresa = brasilapi.buscar_empresa
+        buscar_empresa = demo.buscar_empresa if modo_demo else brasilapi.buscar_empresa
     app = Flask(__name__)
 
     @app.context_processor
     def textos_comuns():
-        return {"t": TEXTOS}
+        return {"t": TEXTOS, "modo_demo": modo_demo}
 
     @app.errorhandler(400)
     def requisicao_invalida(_erro):
@@ -137,4 +142,4 @@ def criar_app(
     return app
 
 
-app = criar_app()
+app = criar_app(modo_demo=os.environ.get("ME_VALIDA_DEMO") == "1")

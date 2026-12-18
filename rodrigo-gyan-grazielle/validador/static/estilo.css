@@ -281,5 +281,15 @@ body {
   .cartao-dados dd { margin-bottom: 10px; }
 }
 
+/* Modo de demonstração (ME_VALIDA_DEMO=1): faixa de aviso acima do título */
+.aviso-demo {
+  padding: 10px 24px;
+  background: #FFF4CC;
+  color: #5C4300;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
 /* Página da requisição malformada (HTTP 400) */
 .link-voltar { color: var(--azul); font-weight: 700; }
