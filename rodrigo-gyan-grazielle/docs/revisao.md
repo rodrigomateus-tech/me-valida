@@ -30,28 +30,11 @@ Marcadores: **[F1]** SPEC-001 (consulta à Receita Federal) · **[F2]** SPEC-002
 - **[F2] T04/T05 · tasks.md com tarefas sobrepostas:** o tasks.md, escrito com o agente, pôs CNAEs com pontuação no teste da T04, o que obriga a T04 a já normalizar e deixa a T05 sem um Red possível. Mantivemos o teste da T04, que reflete o CA-04.1 como o arquivo é escrito, e a T05 fica só como cobertura do CA-04.2 (pontuado e sem pontuação dão o mesmo CNAE), sem Red.
 - **[F2] T06 · erros do arquivo de tipos:** o agente tratava só arquivo inexistente e os casos do tasks.md. Uma pasta no lugar do arquivo (ou arquivo ilegível) derrubava a página com PermissionError; um tipo que não é tabela e cnaes que não é lista viravam ErroConfiguracao com detalhe enganoso ("sem nome" e "CNAE "4" não tem 7 dígitos"). O próprio texto que ditamos para este item supunha que os três derrubavam a página; o Red mostrou que não. Agora os três viram ErroConfiguracao com o detalhe certo, com teste (CA-04.3).
 - **[F2] T06 · CNAE sem aspas:** o agente apontou que cnaes = [4761003] derrubava a página com TypeError. Em vez de aceitar o número (que perderia o zero à esquerda de CNAEs como 0111-3/01), passou a virar ErroConfiguracao pedindo as aspas, com teste.
-- **[F2] T08 · limite dos 180 dias:** o Red mostrado pelo agente foi só
-  a função ausente, então o teste do limite exato nunca tinha falhado.
-  Trocamos ">=" por ">" de propósito e confirmamos que o caso de
-  13/06/2026 (exatamente 180 dias, CA-01.3) falha; depois voltamos para
-  ">=". Assim o teste prova que pega o erro mais comum dessa regra.
-- **[F2] T09 · formato da regra de ramo:** o agente propôs devolver só o
-  texto do motivo ou None, como nas outras regras. Isso perderia qual CNAE
-  atendeu e se é o principal, que o APTO precisa mostrar ("Ramo atendido
-  por"). Criamos AvaliacaoRamo com motivo, cnae e principal, e provamos o
-  caso dos 15 secundários fazendo a regra olhar só o principal.
-- **[F2] T10/T11 · tarefas sobrepostas:** o passo 5 do plan, feito na
-  T10, já devolve APTO e INAPTO, então os testes da T11 passaram sem Red.
-  Para provar que pegam o erro, fizemos o validar parar na primeira regra
-  que falha e vimos o teste dos 3 motivos falhar; depois voltamos o código.
-- **[F2] T12 · CA-03.1 sem Red:** o validar já normalizava o CNPJ desde a
-  T10, então o CNPJ com e sem pontuação já dava o mesmo resultado antes da
-  T12. Para provar que o teste pega o erro, tiramos a normalização e vimos
-  o caso com pontuação virar INAPTO enquanto o sem pontuação dava APTO;
-  depois voltamos o código.
-- **[F2] T16 · limite do mesmo dia sem teste:** a IA implementou certo
-  (só data posterior é inconsistente), mas nenhum teste cobria o limite.
-  Acrescentamos e provamos trocando ">" por ">=".
+- **[F2] T08 · limite dos 180 dias:** o Red mostrado pelo agente foi só a função ausente, então o teste do limite exato nunca tinha falhado. Trocamos ">=" por ">" de propósito e confirmamos que o caso de 13/06/2026 (exatamente 180 dias, CA-01.3) falha; depois voltamos para ">=". Assim o teste prova que pega o erro mais comum dessa regra.
+- **[F2] T09 · formato da regra de ramo:** o agente propôs devolver só o texto do motivo ou None, como nas outras regras. Isso perderia qual CNAE atendeu e se é o principal, que o APTO precisa mostrar ("Ramo atendido por"). Criamos AvaliacaoRamo com motivo, cnae e principal, e provamos o caso dos 15 secundários fazendo a regra olhar só o principal.
+- **[F2] T10/T11 · tarefas sobrepostas:** o passo 5 do plan, feito na T10, já devolve APTO e INAPTO, então os testes da T11 passaram sem Red. Para provar que pegam o erro, fizemos o validar parar na primeira regra que falha e vimos o teste dos 3 motivos falhar; depois voltamos o código.
+- **[F2] T12 · CA-03.1 sem Red:** o validar já normalizava o CNPJ desde a T10, então o CNPJ com e sem pontuação já dava o mesmo resultado antes da T12. Para provar que o teste pega o erro, tiramos a normalização e vimos o caso com pontuação virar INAPTO enquanto o sem pontuação dava APTO; depois voltamos o código.
+- **[F2] T16 · limite do mesmo dia sem teste:** a IA implementou certo (só data posterior é inconsistente), mas nenhum teste cobria o limite. Acrescentamos e provamos trocando ">" por ">=".
 - **[F1] Spec 001 com detalhes técnicos:** a primeira versão, montada com o agente, falava em BrasilAPI, HTTP 404/429 e timeout. Pelo feedback da Aula 07, reescrevemos a spec só com o quê e o porquê (jornada da analista e textos das causas) e levamos o como para o `plan.md` (commit `69d8ef0`).
 - **[F3] T04 · teste de posição pegava o subtítulo:** o teste conferia se "Informe o CNPJ" aparecia abaixo do campo, mas esse texto também está no subtítulo ("Informe o CNPJ e o tipo de compra..."), no topo da página. Passamos a procurar a mensagem inteira (`>Informe o CNPJ<`).
 - **[F3] T07 · o 400 vinha antes por acaso:** os casos sem o campo passavam sem Red, porque o Flask já responde 400 quando falta um campo do formulário. Um mutante com `request.form.get(...)` provou que os testes pegam o erro. Acrescentamos o caso com o arquivo de tipos com erro, e esse falhou: a rota lia os tipos antes de conferir os campos. Corrigimos a ordem para a do plan (seção 3.2, passo 1).
