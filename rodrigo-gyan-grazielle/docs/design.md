@@ -82,8 +82,10 @@ flask --app validador.web run
 
 e abrir `http://127.0.0.1:5000` no navegador.
 
-A ferramenta procura `tipos_compra.toml` no diretório atual; outro caminho pode
-ser passado pela variável de ambiente `TIPOS_COMPRA_CONFIG`. Cada tipo tem um
+A ferramenta procura `tipos_compra.toml` no diretório atual e, se não houver
+um ali, usa o da pasta do projeto (ao lado de `validador/`), para que a
+aplicação abra de qualquer pasta. Outro caminho pode ser passado pela variável
+de ambiente `TIPOS_COMPRA_CONFIG`. Cada tipo tem um
 nome de exibição e a lista de CNAEs:
 
 ```toml

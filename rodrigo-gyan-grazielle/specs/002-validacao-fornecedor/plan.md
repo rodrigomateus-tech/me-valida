@@ -8,7 +8,7 @@
 ## 1. Contexto Técnico e Decisões de Arquitetura
 * **Linguagem e Runtime:** Python 3.11 ou mais novo. Nesta funcionalidade, só a biblioteca padrão: `tomllib` (leitura do TOML), `dataclasses`, `enum`, `datetime` e `zoneinfo`. Nenhuma dependência nova além das que a SPEC-001 já colocou no `requirements.txt`.
 * **Framework de Testes:** `pytest`. A consulta à Receita é sempre substituída por um dublê; nenhum teste importa `requests` nem chama a BrasilAPI.
-* **Tipos de compra em TOML:** lidos de `tipos_compra.toml` no diretório atual ou do caminho na variável de ambiente `TIPOS_COMPRA_CONFIG`. Cada tipo tem `nome` (nome de exibição) e `cnaes`. Os CNAEs são normalizados para 7 dígitos ao ler o arquivo, então `4761-0/03` e `4761003` viram `4761003`, no mesmo formato que a SPEC-001 entrega os CNAEs da empresa.
+* **Tipos de compra em TOML:** lidos do caminho na variável de ambiente `TIPOS_COMPRA_CONFIG`; sem ela, de `tipos_compra.toml` no diretório atual e, se não houver um ali, do `tipos_compra.toml` da pasta do projeto (ao lado de `validador/`). Cada tipo tem `nome` (nome de exibição) e `cnaes`. Os CNAEs são normalizados para 7 dígitos ao ler o arquivo, então `4761-0/03` e `4761003` viram `4761003`, no mesmo formato que a SPEC-001 entrega os CNAEs da empresa.
 * **Injeção de dependência:** o Validador recebe a lista de tipos já lida, a função que busca a empresa e a data de hoje. O padrão é `validador.brasilapi.buscar_empresa` (SPEC-001) e a data atual no fuso `America/Sao_Paulo`, nunca o fuso da máquina. Os testes passam um dublê e a data fixa `date(2026, 12, 10)`.
 * **Regras puras:** uma função por regra, sem rede, sem relógio e sem leitura de arquivo.
 * **Resultado imutável:** modelos como `dataclass(frozen=True)`, com tuplas no lugar de listas.
