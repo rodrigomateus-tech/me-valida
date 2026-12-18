@@ -168,7 +168,7 @@ empresa e a mesma data fixa. Nenhum teste abre navegador nem chama a API real.
 - Stack: Python 3.11 ou mais novo, Flask com templates Jinja, `requests` e `pytest`, sem framework de front-end e sem banco de dados.
 - Versões das dependências: o `requirements.txt` fixa a faixa da versão principal de cada pacote (ex.: `flask>=3.1,<4`), para que uma versão nova incompatível não quebre a aplicação. O que só serve para desenvolver (`pytest` e `ruff`) fica no `requirements-dev.txt`, que inclui o `requirements.txt`.
 - Dependência `ruff` (só desenvolvimento): confere estilo, imports e erros comuns do código (`ruff check`), com a configuração em `ruff.toml`. Entra porque os testes não pegam import sobrando, variável não usada nem estilo divergente entre as três pessoas do trio. Não vai para o `requirements.txt`, porque a aplicação não precisa dele para rodar.
-- Integração contínua: um workflow do GitHub Actions (`.github/workflows/rodrigo-gyan-grazielle.yml`, na raiz do repositório) roda `ruff check` e `pytest -q` a cada push no branch do trio que mude a pasta `rodrigo-gyan-grazielle/`.
+- Integração contínua: um workflow do GitHub Actions (`.github/workflows/ci.yml`) roda `ruff check` e `pytest -q` a cada push e pull request na `main`, com Python 3.11 e 3.13.
 - Dependência `tzdata`: no Windows, o `zoneinfo` não traz a base de fusos e `ZoneInfo("America/Sao_Paulo")` falha sem esse pacote. Como o trio usa Windows, ele entra no `requirements.txt`. Um `conftest.py` vazio na raiz faz `pytest -q` encontrar o pacote `validador` sem precisar de `python -m pytest`.
 - Ordem de construção: uma funcionalidade por vez, na ordem das specs: SPEC-001 (consulta à Receita Federal), SPEC-002 (validação do fornecedor) e SPEC-003 (interface web).
 
