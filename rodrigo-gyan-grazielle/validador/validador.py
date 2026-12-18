@@ -1,9 +1,10 @@
 """Validação do fornecedor (SPEC-002, plan seção 3.3)."""
+from collections.abc import Callable
 from datetime import date, datetime
 from zoneinfo import ZoneInfo
 
 from validador import brasilapi, cnpj
-from validador.modelos import Resultado, Status, TipoCompra
+from validador.modelos import Empresa, Resultado, Status, TipoCompra
 from validador.regras import avaliar_ramo, avaliar_situacao, avaliar_tempo_abertura
 
 FUSO_CONSULTA = ZoneInfo("America/Sao_Paulo")
@@ -24,9 +25,12 @@ def validar(
     cnpj_digitado: str,
     chave_tipo: str,
     tipos: dict[str, TipoCompra],
-    buscar_empresa=brasilapi.buscar_empresa,
+    buscar_empresa: Callable[[str], Empresa] | None = None,
     hoje: date | None = None,
 ) -> Resultado:
+    # Resolvidos na chamada, e não na definição, para que um patch em brasilapi.buscar_empresa valha.
+    if buscar_empresa is None:
+        buscar_empresa = brasilapi.buscar_empresa
     if hoje is None:
         hoje = datetime.now(FUSO_CONSULTA).date()
     # Passo 1: tipo inexistente encerra a validação, sem consultar a Receita.
