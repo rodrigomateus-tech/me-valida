@@ -82,6 +82,10 @@
 <script>
   // Só o estado "Consultando" (CA-01.3): não valida campos nem apaga resultados ao editar.
   (function () {
+    // Voltar do navegador pode restaurar a página do cache já em "Consultando", com os botões travados.
+    window.addEventListener("pageshow", function (evento) {
+      if (evento.persisted) { location.reload(); }
+    });
     var enviando = false;
     document.querySelectorAll('form[action="/validar"]').forEach(function (form) {
       form.addEventListener("submit", function (evento) {
