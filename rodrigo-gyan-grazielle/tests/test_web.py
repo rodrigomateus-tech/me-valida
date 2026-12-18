@@ -7,7 +7,7 @@ from datetime import date
 
 import pytest
 
-from apoio_web import HOJE, SECUNDARIOS_ATACADISTA_RECUSADOS, pagina
+from apoio_web import HOJE, SECUNDARIOS_ATACADISTA_RECUSADOS, TIPOS, pagina
 from validador.config import ErroConfiguracao
 from validador.web import criar_app, formatar_cnae, resumo_inapto
 
@@ -391,3 +391,45 @@ def test_requisicao_sem_os_campos_mostra_a_pagina_de_erro_em_portugues(client):
     assert 'href="/"' in html
     assert "Bad Request" not in html
 
+
+# Modo de demonstração (design, Uso e configuração; plan, seção 1)
+AVISO_DEMO = "Modo de demonstração: dados fictícios, sem consulta à Receita Federal."
+
+
+def test_fora_do_modo_de_demonstracao_nao_ha_aviso(client):
+    assert AVISO_DEMO not in pagina(client.get("/"))
+
+
+@pytest.fixture
+def client_demo():
+    app = criar_app(carregar_tipos=lambda: dict(TIPOS), hoje=HOJE, modo_demo=True)
+    return app.test_client()
+
+
+def test_modo_de_demonstracao_mostra_o_aviso_na_pagina_inicial(client_demo):
+    assert AVISO_DEMO in pagina(client_demo.get("/"))
+
+
+@pytest.mark.parametrize(
+    ("cnpj", "tipo", "status"),
+    [
+        ("11.222.333/0001-81", "informatica", "APTO"),
+        ("12.345.678/0001-95", "material_escritorio", "APTO"),
+        ("45.987.321/0001-60", "informatica", "INAPTO"),
+        ("99.888.777/0001-00", "informatica", "INAPTO"),
+        ("22.111.000/0001-00", "informatica", "NAO_VERIFICADO"),
+    ],
+    ids=["apto_principal", "apto_secundario", "inapto_tres_motivos", "nao_encontrado", "tempo_limite"],
+)
+def test_modo_de_demonstracao_mostra_cada_estado_sem_rede(client_demo, cnpj, tipo, status):
+    html = pagina(client_demo.post("/validar", data={"cnpj": cnpj, "tipo": tipo}))
+
+    assert f'data-status="{status}"' in html
+    assert AVISO_DEMO in html
+
+
+def test_modo_de_demonstracao_com_cnpj_fora_da_lista_vira_nao_verificado(client_demo):
+    html = pagina(client_demo.post("/validar", data={"cnpj": "00.117.351/0001-87", "tipo": "informatica"}))
+
+    assert 'data-status="NAO_VERIFICADO"' in html
+    assert "Modo de demonstração: este CNPJ não está entre os dados fictícios." in html
