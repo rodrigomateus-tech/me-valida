@@ -6,7 +6,7 @@ Trio: Rodrigo, Gyan e Grazielle.
 
 ## Comece aqui (tutorial)
 
-Precisa de Python 3.11 ou mais novo. Todos os comandos rodam dentro desta pasta (`rodrigo-gyan-grazielle/`).
+Precisa de Python 3.11 ou mais novo. Todos os comandos rodam na raiz do repositório.
 
 1. Crie o ambiente virtual e instale as dependências:
 
@@ -47,7 +47,7 @@ Sem internet, ou com a Receita Federal fora do ar, use o modo de demonstração 
   ruff check .
   ```
 
-  O GitHub Actions roda `ruff check` e `pytest -q` a cada push no branch do trio (`.github/workflows/rodrigo-gyan-grazielle.yml`, na raiz do repositório).
+  O GitHub Actions roda `ruff check` e `pytest -q` a cada push e pull request na `main` (`.github/workflows/ci.yml`).
 - **Demonstrar sem internet:** abra a aplicação no modo de demonstração, que usa dados fictícios no lugar da Receita Federal. A página mostra um aviso amarelo no topo.
 
   ```bash
@@ -105,7 +105,7 @@ Sem internet, ou com a Receita Federal fora do ar, use o modo de demonstração 
 
 | Variável | Descrição | Padrão |
 | :--- | :--- | :--- |
-| `TIPOS_COMPRA_CONFIG` | Caminho do arquivo de tipos de compra | `tipos_compra.toml` da pasta onde a aplicação foi aberta; se não houver, o desta pasta do projeto |
+| `TIPOS_COMPRA_CONFIG` | Caminho do arquivo de tipos de compra | `tipos_compra.toml` da pasta onde a aplicação foi aberta; se não houver, o da raiz do projeto |
 | `ME_VALIDA_DEMO` | `1` liga o modo de demonstração, com dados fictícios e sem consulta à Receita Federal | desligado |
 
 ### Arquivo de tipos de compra
