@@ -280,3 +280,6 @@ body {
   .cartao-dados { grid-template-columns: 1fr; gap: 2px; }
   .cartao-dados dd { margin-bottom: 10px; }
 }
+
+/* Página da requisição malformada (HTTP 400) */
+.link-voltar { color: var(--azul); font-weight: 700; }

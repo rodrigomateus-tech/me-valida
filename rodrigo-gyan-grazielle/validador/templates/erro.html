@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<section class="faixa">
+  <h1>{{ titulo }}</h1>
+  <p>{{ mensagem }}</p>
+</section>
+
+<main class="conteudo">
+  <p><a class="link-voltar" href="/">{{ t.voltar }}</a></p>
+</main>
+{% endblock %}

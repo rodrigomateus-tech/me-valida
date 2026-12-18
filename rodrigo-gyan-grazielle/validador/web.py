@@ -36,6 +36,11 @@ TEXTOS = {
     "causa": "Causa",
     "tentar_novamente": "Tentar novamente",
     "consultando": "Consultando a Receita Federal...",
+    "requisicao_invalida": "Requisição inválida",
+    "requisicao_sem_campos": (
+        "O formulário chegou sem o CNPJ ou sem o tipo de compra. Volte à página inicial e envie de novo."
+    ),
+    "voltar": "Voltar à página inicial",
 }
 
 
@@ -71,12 +76,22 @@ def criar_app(
         buscar_empresa = brasilapi.buscar_empresa
     app = Flask(__name__)
 
+    @app.context_processor
+    def textos_comuns():
+        return {"t": TEXTOS}
+
+    @app.errorhandler(400)
+    def requisicao_invalida(_erro):
+        pagina = render_template("erro.html", titulo=TEXTOS["requisicao_invalida"],
+                                 mensagem=TEXTOS["requisicao_sem_campos"])
+        return pagina, 400
+
     def mostrar(**estado):
         estado.setdefault("erros", {})
         estado.setdefault("cnpj", "")
         estado.setdefault("tipo", "")
         estado.setdefault("resultado", None)
-        return render_template("index.html", t=TEXTOS, Status=Status, linha_do_ramo=linha_do_ramo,
+        return render_template("index.html", Status=Status, linha_do_ramo=linha_do_ramo,
                                resumo_inapto=resumo_inapto, **estado)
 
     def ler_tipos():
