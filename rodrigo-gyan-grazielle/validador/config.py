@@ -6,15 +6,29 @@ from pathlib import Path
 from validador.cnpj import normalizar as _so_digitos
 from validador.modelos import TipoCompra
 
+NOME_PADRAO = "tipos_compra.toml"
+# O arquivo da pasta do projeto, ao lado de validador/: usado quando o diretório atual não tem um.
+ARQUIVO_DO_PROJETO = Path(__file__).resolve().parent.parent / NOME_PADRAO
+
 
 class ErroConfiguracao(Exception):
     """A lista de tipos de compra não existe ou está com erro (CA-04.3)."""
 
 
+def _caminho_padrao() -> Path:
+    """TIPOS_COMPRA_CONFIG; sem ela, o arquivo do diretório atual; sem ele, o da pasta do projeto."""
+    if "TIPOS_COMPRA_CONFIG" in os.environ:
+        return Path(os.environ["TIPOS_COMPRA_CONFIG"])
+    no_diretorio_atual = Path(NOME_PADRAO)
+    if no_diretorio_atual.exists():
+        return no_diretorio_atual
+    return ARQUIVO_DO_PROJETO
+
+
 def carregar_tipos(caminho: Path | None = None) -> dict[str, TipoCompra]:
-    """Lê os tipos de compra; sem caminho, usa TIPOS_COMPRA_CONFIG ou tipos_compra.toml."""
+    """Lê os tipos de compra; sem caminho, usa o caminho padrão (ver _caminho_padrao)."""
     if caminho is None:
-        caminho = Path(os.environ.get("TIPOS_COMPRA_CONFIG", "tipos_compra.toml"))
+        caminho = _caminho_padrao()
     nome_arquivo = Path(caminho).name
     try:
         with open(caminho, "rb") as arquivo:
