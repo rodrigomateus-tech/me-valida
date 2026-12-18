@@ -57,8 +57,10 @@ Navegador → GET /
 ```
 
 **Tratamento de falhas da API:** só um 404 cujo corpo confirma que o CNPJ não
-existe vira INAPTO. O formato exato desse corpo será conferido em consultas
-reais, como pede a pergunta em aberto do PRD. Todas as outras falhas viram
+existe vira INAPTO. A confirmação é o texto "não encontrado" na mensagem do
+404, conferido numa consulta real em 17/12/2026 (`docs/revisao.md`). Se a
+BrasilAPI mudar essa mensagem, o CNPJ inexistente passa a dar NÃO VERIFICADO,
+nunca INAPTO por engano: o risco fica do lado seguro do princípio III. Todas as outras falhas viram
 NÃO VERIFICADO, com a causa técnica: 404 sem essa confirmação, outros 4xx,
 5xx, 429, timeout, falha de rede ou DNS, erro de certificado TLS, corpo que
 não é JSON válido e JSON incompleto. A data de abertura no futuro é conferida
