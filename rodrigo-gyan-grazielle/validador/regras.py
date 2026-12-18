@@ -8,7 +8,7 @@ SITUACAO_EXIGIDA = "ATIVA"
 MOTIVO_SITUACAO = "Situação cadastral: {situacao} (exigido: ATIVA)"
 
 DIAS_MINIMOS_ABERTURA = 180
-MOTIVO_TEMPO_ABERTURA = "Empresa aberta há {dias} dias (mínimo: 180 dias)"
+MOTIVO_TEMPO_ABERTURA = f"Empresa aberta há {{dias}} dias (mínimo: {DIAS_MINIMOS_ABERTURA} dias)"
 
 MOTIVO_RAMO = "Nenhum CNAE da empresa atende ao tipo de compra {tipo}"
 
