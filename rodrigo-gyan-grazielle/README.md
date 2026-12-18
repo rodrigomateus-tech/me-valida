@@ -29,6 +29,8 @@ Precisa de Python 3.11 ou mais novo. Todos os comandos rodam dentro desta pasta 
 4. Informe o CNPJ `00.117.351/0001-87`, escolha o tipo **Informática** e clique em **Validar**.
 5. Veja o resultado: um cartão **INAPTO** com o motivo "Nenhum CNAE da empresa atende ao tipo de compra Informática". A empresa existe e está ativa, mas atua em desenvolvimento de software, que não está entre os ramos aceitos para Informática.
 
+Sem internet, ou com a Receita Federal fora do ar, use o modo de demonstração (veja os guias).
+
 ## Como fazer (guias)
 
 - **Validar um fornecedor:** com a aplicação aberta, informe o CNPJ (com ou sem pontuação), escolha o tipo de compra e clique em **Validar**. Se o resultado for INAPTO, repasse ao fornecedor todos os motivos listados. Se for NÃO VERIFICADO, leia a causa e clique em **Tentar novamente**.
@@ -39,6 +41,32 @@ Precisa de Python 3.11 ou mais novo. Todos os comandos rodam dentro desta pasta 
   ```
 
   Os testes não acessam a internet: a Receita Federal é simulada por um dublê.
+- **Conferir o código com o lint:**
+
+  ```bash
+  ruff check .
+  ```
+
+  O GitHub Actions roda `ruff check` e `pytest -q` a cada push no branch do trio (`.github/workflows/rodrigo-gyan-grazielle.yml`, na raiz do repositório).
+- **Demonstrar sem internet:** abra a aplicação no modo de demonstração, que usa dados fictícios no lugar da Receita Federal. A página mostra um aviso amarelo no topo.
+
+  ```bash
+  set ME_VALIDA_DEMO=1                   # Windows (cmd)
+  $env:ME_VALIDA_DEMO = "1"              # Windows (PowerShell)
+  export ME_VALIDA_DEMO=1                # Linux ou macOS
+  flask --app validador.web run
+  ```
+
+  | CNPJ | Tipo de compra | Resultado |
+  | :--- | :--- | :--- |
+  | `11.222.333/0001-81` | Informática | APTO pelo CNAE principal |
+  | `12.345.678/0001-95` | Material de escritório | APTO pelo CNAE secundário |
+  | `45.987.321/0001-60` | Informática | INAPTO com 3 motivos (a partir de março de 2027, 2: a empresa completa 180 dias) |
+  | `99.888.777/0001-00` | qualquer | INAPTO: CNPJ não encontrado |
+  | `22.111.000/0001-00` | qualquer | NÃO VERIFICADO: tempo limite |
+  | `11.111.111/1111-11` | qualquer | INAPTO: CNPJ inválido (não consulta) |
+
+  Qualquer outro CNPJ válido dá NÃO VERIFICADO, porque não está entre os dados fictícios.
 - **Incluir um tipo de compra:** acrescente uma tabela em `tipos_compra.toml` e recarregue a página, sem reiniciar a aplicação:
 
   ```toml
