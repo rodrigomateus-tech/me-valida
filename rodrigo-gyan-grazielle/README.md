@@ -88,22 +88,25 @@ Sem internet, ou com a Receita Federal fora do ar, use o modo de demonstração 
 
 | Comando | O que faz |
 | :--- | :--- |
-| `pip install -r requirements.txt` | Instala `flask`, `requests`, `pytest` e `tzdata` |
+| `pip install -r requirements.txt` | Instala só o que a aplicação usa: `flask`, `requests` e `tzdata` |
+| `pip install -r requirements-dev.txt` | Instala também `pytest` e `ruff` |
 | `flask --app validador.web run` | Abre a aplicação em `http://127.0.0.1:5000` (só neste computador) |
 | `pytest -q` | Roda todos os testes, sem acesso à internet |
+| `ruff check .` | Confere estilo, imports e erros comuns (configuração em `ruff.toml`) |
 
 ### Rotas
 
 | Rota | Método | Campos | Resposta |
 | :--- | :--- | :--- | :--- |
 | `/` | GET | nenhum | Página com o formulário |
-| `/validar` | POST | `cnpj`, `tipo` (a chave do tipo, ex.: `informatica`) | Página com o resultado ou com as mensagens dos campos. Sem um dos campos, responde HTTP 400 |
+| `/validar` | POST | `cnpj`, `tipo` (a chave do tipo, ex.: `informatica`) | Página com o resultado ou com as mensagens dos campos. Sem um dos campos, responde HTTP 400 com a página "Requisição inválida" |
 
-### Variável de ambiente
+### Variáveis de ambiente
 
 | Variável | Descrição | Padrão |
 | :--- | :--- | :--- |
-| `TIPOS_COMPRA_CONFIG` | Caminho do arquivo de tipos de compra | `tipos_compra.toml`, na pasta onde a aplicação foi aberta |
+| `TIPOS_COMPRA_CONFIG` | Caminho do arquivo de tipos de compra | `tipos_compra.toml` da pasta onde a aplicação foi aberta; se não houver, o desta pasta do projeto |
+| `ME_VALIDA_DEMO` | `1` liga o modo de demonstração, com dados fictícios e sem consulta à Receita Federal | desligado |
 
 ### Arquivo de tipos de compra
 
