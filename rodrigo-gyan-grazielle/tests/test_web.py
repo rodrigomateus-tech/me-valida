@@ -378,3 +378,16 @@ def test_script_recarrega_a_pagina_restaurada_do_cache(client):
     assert "persisted" in script
     assert "location.reload()" in script
 
+
+# Requisição malformada em português (plan, seção 3.4)
+def test_requisicao_sem_os_campos_mostra_a_pagina_de_erro_em_portugues(client):
+    resposta = client.post("/validar", data={"tipo": "informatica"})
+
+    assert resposta.status_code == 400
+    html = pagina(resposta)
+    assert "Requisição inválida" in html
+    assert ("O formulário chegou sem o CNPJ ou sem o tipo de compra. "
+            "Volte à página inicial e envie de novo.") in html
+    assert 'href="/"' in html
+    assert "Bad Request" not in html
+
