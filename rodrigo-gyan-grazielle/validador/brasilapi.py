@@ -12,7 +12,7 @@ log = logging.getLogger(__name__)
 URL = "https://brasilapi.com.br/api/cnpj/v1/{cnpj}"
 TIMEOUT_SEGUNDOS = 10
 
-CAUSA_TEMPO_LIMITE = "Tempo limite atingido: a Receita Federal não respondeu em 10 segundos."
+CAUSA_TEMPO_LIMITE = f"Tempo limite atingido: a Receita Federal não respondeu em {TIMEOUT_SEGUNDOS} segundos."
 CAUSA_SEM_CONEXAO = "Não foi possível conectar à Receita Federal. Verifique a conexão e tente novamente."
 CAUSA_LIMITE_CONSULTAS = "Limite de consultas à Receita Federal atingido. Aguarde alguns minutos."
 CAUSA_ERRO_RECEITA = "A Receita Federal não respondeu corretamente (erro {codigo}). Tente novamente."
