@@ -367,3 +367,14 @@ def test_estilo_tem_a_identidade_do_design_e_uma_coluna_na_janela_estreita(clien
     assert "Poppins, system-ui, sans-serif" in css
     assert "@media (max-width:" in css
     assert "overflow-wrap: anywhere" in css
+
+
+# Voltar do navegador: a página restaurada do cache não fica presa em "Consultando" (plan, seção 1).
+def test_script_recarrega_a_pagina_restaurada_do_cache(client):
+    html = pagina(client.get("/"))
+
+    script = html[html.index("<script>"):html.index("</script>")]
+    assert "pageshow" in script
+    assert "persisted" in script
+    assert "location.reload()" in script
+
