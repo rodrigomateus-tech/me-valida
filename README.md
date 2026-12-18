@@ -1,5 +1,7 @@
 # ME.Valida
 
+[![CI](https://github.com/rodrigomateus-tech/me-valida/actions/workflows/ci.yml/badge.svg)](https://github.com/rodrigomateus-tech/me-valida/actions/workflows/ci.yml)
+
 Valida um fornecedor para homologação a partir do CNPJ e do tipo de compra, com dados públicos da Receita Federal. O resultado é **APTO**, **INAPTO** (com todos os motivos) ou **NÃO VERIFICADO** (com a causa).
 
 Trio: Rodrigo, Gyan e Grazielle.
