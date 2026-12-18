@@ -4,7 +4,7 @@
 
 Valida um fornecedor para homologação a partir do CNPJ e do tipo de compra, com dados públicos da Receita Federal. O resultado é **APTO**, **INAPTO** (com todos os motivos) ou **NÃO VERIFICADO** (com a causa).
 
-Trio: Rodrigo, Gyan e Grazielle.
+Feito por Rodrigo, Gyan e Grazielle (veja [Autoria](#autoria)).
 
 ## Comece aqui (tutorial)
 
@@ -154,3 +154,21 @@ Cada tabela é um tipo. A chave (ex.: `[informatica]`) é o valor enviado no cam
 - [`docs/constitution.md`](docs/constitution.md): os princípios do projeto, como "falha técnica nunca decide pelo fornecedor", que é a razão de existir o NÃO VERIFICADO.
 - [`specs/`](specs/): uma spec por funcionalidade (001 consulta à Receita, 002 validação, 003 tela), cada uma com `plan.md` e `tasks.md`.
 - [`docs/revisao.md`](docs/revisao.md): o que o trio aceitou, corrigiu e rejeitou do que a IA produziu, e as evidências dos testes.
+
+## Como foi construído
+
+O ME.Valida é o projeto final do módulo **Especificar e Construir com IA**. Ele foi feito com desenvolvimento orientado a especificação: os documentos vieram antes do código, e o código foi escrito com um agente de IA, sempre a partir deles.
+
+1. **Constituição** ([`docs/constitution.md`](docs/constitution.md)): os princípios que nenhuma decisão pode quebrar.
+2. **PRD** ([`docs/prd.md`](docs/prd.md)) e **design** ([`docs/design.md`](docs/design.md)): o problema, as regras e a arquitetura.
+3. **Protótipo** ([`docs/prototipo/`](docs/prototipo/)): a tela testada antes de existir.
+4. **Uma spec por funcionalidade** ([`specs/`](specs/)): `spec.md` (o quê e o porquê), `plan.md` (o como) e `tasks.md` (os passos).
+5. **TDD com o agente:** cada tarefa começa com um teste que falha. O trio revisou o que a IA produziu e registrou o que aceitou, corrigiu e rejeitou em [`docs/revisao.md`](docs/revisao.md).
+
+## Autoria
+
+Rodrigo, Gyan e Grazielle.
+
+## Licença
+
+[MIT](LICENSE).
